@@ -1,0 +1,12 @@
+[package]
+name = "wort"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.1"
+license = "MIT"
+description = "Лёгкая библиотека терминального вывода в эстетике Homebrew"
+readme = "README.md"
+
+[dependencies]
+console = "=0.16.8"
+indicatif = "=0.18.6"
