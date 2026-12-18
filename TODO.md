@@ -1,9 +1,8 @@
 # TODO
 
-- [x] Каркас крейта, точные зависимости, инструменты
-- [x] `Output`: префиксы, цвета Homebrew, TTY/NO_COLOR/`--no-color`
-- [x] Спиннер и прогресс-бар с деградацией при не-TTY
-- [x] Русский rustdoc с doc-тестами
-- [x] README с архитектурой и интеграцией
-- [x] Проверить интеграцию в `wort_fetch`
-- [>] Первый коммит и тег `v0.1.0` (по отдельной просьбе)
+- [x] Палитра `Color` + `paint`
+- [x] Emoji-статусы, `status_line`, `no_emoji`, `WORT_NO_EMOJI`
+- [x] `Menu`, `format_menu`, `select`
+- [x] rustdoc, README, AGENTS, CHANGELOG, VERSION 0.2.0
+- [>] Проверки, commit, push, тег `v0.2.0`, GitHub release
+- [ ] Интеграция в `wort_fetch` (git `rev`, демо с меню)

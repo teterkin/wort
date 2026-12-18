@@ -9,8 +9,13 @@
 - Заголовок этапа: синий `==>` и жирный заголовок (stdout).
 - `Warning:` (жёлтый) и `Error:` (красный) в stderr, сообщение без стиля.
 - Жирный текст через `Output::bold`.
+- Полная палитра Homebrew: red, green, yellow, blue, magenta, cyan, default.
+- Emoji-статусы `✔︎`, `↑`, `⚠`, `✘`, `⊘`, сводка `🍺`, `status_line` с правой подписью.
+- Меню: инверсия выбранного пункта в цвете или стрелка `>` без цвета,
+  интерактивный выбор со стрелками и Enter/Esc/q.
 - Спиннер и прогресс-бар на `indicatif`, скрытые при перенаправлении вывода.
-- TTY-детекция отдельно для stdout и stderr, поддержка `NO_COLOR` и `--no-color`.
+- TTY-детекция отдельно для stdout и stderr, поддержка `NO_COLOR`, `WORT_NO_EMOJI`,
+  `--no-color` и `--no-emoji`.
 
 ## Установка
 
@@ -81,14 +86,39 @@ Error: Файл не найден
 на stderr; при перенаправлении они скрыты. `--no-color` отключает только
 цвет, анимации в TTY остаются.
 
+Emoji включены по умолчанию и не зависят от `NO_COLOR`. Отключаются непустой
+`WORT_NO_EMOJI` или `Output::no_emoji()` (флаг `--no-emoji` приложения):
+вместо символов выводятся метки `(ok)`, `(upgradable)`, `(warning)`,
+`(error)`, `(unavailable)`, а бейдж `🍺` опускается.
+
+## Меню
+
+```rust
+use wort::{Menu, Output};
+
+let out = Output::plain();
+let mut menu = Menu::new(["Exit", "Run demo again"]);
+menu.next();
+println!("{}", out.format_menu(&menu)); // "  Exit\n> Run demo again"
+
+let choice = out.select(&["Exit", "Run demo again"], 0)?; // в TTY: ↑/↓, Enter, Esc/q
+```
+
+В цветном режиме выбранный пункт инвертируется (`\x1b[7m…\x1b[0m`), без цвета
+(включая `--no-color`/`NO_COLOR`/не-TTY) получает префикс `> `.
+В не-TTY `select` печатает статичное меню и сразу возвращает `None`.
+
 ## Архитектура
 
 - `src/lib.rs` — документация крейта и реэкспорт публичного API.
 - `src/output.rs` — вся логика:
-  - `Output` хранит флаги цвета для stdout/stderr и признак живого TTY;
-  - `Output::detect` читает `Term::stdout().is_term()`, `Term::stderr().is_term()` и `NO_COLOR`;
+  - `Output` хранит флаги цвета для stdout/stderr, emoji и признак живого TTY;
+  - `Output::detect` читает TTY-потоки, `NO_COLOR` и `WORT_NO_EMOJI`;
   - форматирование идёт через `console::Style::force_styling`, поэтому
     включение цвета не зависит от глобальных настроек `console`;
+  - `Color`, `Status`, `Menu` — палитра, статусы и состояние меню;
+  - `Output::select` использует `console::Term::read_key`, скрывает курсор
+    и восстанавливает его через guard;
   - `Spinner` и `Progress` — тонкие обёртки над `indicatif::ProgressBar`,
     которые при не-TTY создают скрытый бар.
 
@@ -156,7 +186,7 @@ Error: Файл не найден
 
 ## Версии и релизы
 
-Текущая версия — `0.1.0` (`VERSION`, `CHANGELOG.md`, тег `v0.1.0`).
+Текущая версия — `0.2.0` (`VERSION`, `CHANGELOG.md`, тег `v0.2.0`).
 Проект следует Semantic Versioning; релизы описаны в `CHANGELOG.md`.
 
 ## Лицензия
